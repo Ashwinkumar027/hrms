@@ -3,11 +3,17 @@
 
 import re
 import frappe
+from frappe import _
 from frappe.model.document import Document
-from frappe.utils import today
+from frappe.utils import getdate, today
 
 
 class HRPolicy(Document):
+	def validate(self):
+		if self.popup_start_date and self.popup_end_date:
+			if getdate(self.popup_start_date) > getdate(self.popup_end_date):
+				frappe.throw(_("Popup Start Date cannot be after Popup End Date."))
+
 	def before_save(self):
 		if self.policy_name and not self.slug:
 			slug = re.sub(r"[^a-z0-9]+", "-", self.policy_name.strip().lower()).strip("-")

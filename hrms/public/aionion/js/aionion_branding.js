@@ -124,4 +124,65 @@
 			childList: true,
 		});
 	}
+
+	// Non-blocking HR Policy Acknowledgement Popup on Desk (shows once per page load until acknowledged)
+	let _deskPolicyPopupChecked = false;
+	function checkPendingPolicyPopups() {
+		if (_deskPolicyPopupChecked) return;
+		if (!window.frappe || !frappe.session || !frappe.session.user || frappe.session.user === "Guest" || frappe.session.user === "Administrator") {
+			return;
+		}
+		if (window.location.pathname && window.location.pathname.startsWith("/policies")) {
+			return;
+		}
+		_deskPolicyPopupChecked = true;
+		try {
+			frappe.call({
+				method: "hrms.hrms_custom.api.policy.get_pending_popup_policies",
+				args: { surface: "desk" },
+				silent: true,
+				callback(r) {
+					const policies = (r && r.message) || [];
+					if (!policies.length) return;
+					const cards = policies
+						.map((p) => {
+							const title = frappe.utils.escape_html(p.title || p.policy_name || "HR Policy");
+							const btnLabel = frappe.utils.escape_html(p.button_label || "Read & Acknowledge Policy");
+							const desc = p.description || "<p>Please review and acknowledge this HR policy.</p>";
+							const link = frappe.utils.escape_html(p.deep_link || "/policies");
+							return `
+								<div style="border:1px solid #e5e7eb; border-radius:10px; padding:14px 16px; margin-bottom:12px; background:#f9fafb;">
+									<div style="font-weight:700; font-size:14.5px; color:#111827; margin-bottom:6px;">${title}</div>
+									<div style="font-size:13px; color:#374151; line-height:1.5; margin-bottom:12px;">${desc}</div>
+									<a href="${link}" class="btn btn-primary btn-sm" style="display:inline-flex; align-items:center; gap:6px; font-weight:600;">
+										${btnLabel} &rarr;
+									</a>
+								</div>
+							`;
+						})
+						.join("");
+
+					const d = new frappe.ui.Dialog({
+						title: __("HR Policy Acknowledgement Pending ({0})", [policies.length]),
+						fields: [
+							{
+								fieldtype: "HTML",
+								fieldname: "policy_popup_html",
+								options: `<div style="max-height:60vh; overflow-y:auto; padding-top:4px;">${cards}</div>`,
+							},
+						],
+						primary_action_label: __("Close"),
+						primary_action() {
+							d.hide();
+						},
+					});
+					d.show();
+				},
+			});
+		} catch (e) {
+			// Strictly fail-open
+		}
+	}
+
+	setTimeout(checkPendingPolicyPopups, 1200);
 })();

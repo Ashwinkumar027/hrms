@@ -75,6 +75,8 @@
 			</Button>
 		</div>
 	</ion-modal>
+
+	<PolicyPopupModal />
 </template>
 
 <script setup>
@@ -84,6 +86,7 @@ import { IonModal, modalController } from "@ionic/vue"
 
 import { formatTimestamp } from "@/utils/formatters"
 import { settings } from "@/data/settings"
+import PolicyPopupModal from "@/components/PolicyPopupModal.vue"
 
 const DOCTYPE = "Employee Checkin"
 

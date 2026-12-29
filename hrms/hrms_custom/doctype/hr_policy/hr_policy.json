@@ -9,9 +9,28 @@
   "policy_name",
   "slug",
   "deep_link",
+  "column_break_basic",
   "policy_pdf",
   "is_active",
-  "companies"
+  "popup_section",
+  "show_in_popup",
+  "popup_surfaces",
+  "popup_title",
+  "popup_button_label",
+  "column_break_popup",
+  "popup_priority",
+  "popup_start_date",
+  "popup_end_date",
+  "popup_description_section",
+  "popup_description",
+  "target_audience_section",
+  "target_audience",
+  "companies",
+  "branches",
+  "departments",
+  "designations",
+  "employees",
+  "exclude_employees"
  ],
  "fields": [
   {
@@ -36,6 +55,10 @@
    "read_only": 1
   },
   {
+   "fieldname": "column_break_basic",
+   "fieldtype": "Column Break"
+  },
+  {
    "fieldname": "policy_pdf",
    "fieldtype": "Attach",
    "label": "Policy Pdf",
@@ -49,17 +72,145 @@
    "label": "Active"
   },
   {
+   "fieldname": "popup_section",
+   "fieldtype": "Section Break",
+   "label": "Popup & Notification Settings"
+  },
+  {
+   "default": "0",
+   "description": "When enabled, employees see a non-blocking popup with a Close button and Policy Deep Link until they acknowledge this policy.",
+   "fieldname": "show_in_popup",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Show Popup to Employees"
+  },
+  {
+   "default": "Both Mobile PWA & Desk",
+   "depends_on": "eval:doc.show_in_popup",
+   "fieldname": "popup_surfaces",
+   "fieldtype": "Select",
+   "label": "Show Popup On",
+   "options": "Both Mobile PWA & Desk\nMobile PWA Only\nDesk Only"
+  },
+  {
+   "depends_on": "eval:doc.show_in_popup",
+   "description": "Optional custom popup heading. Defaults to Policy Name if blank.",
+   "fieldname": "popup_title",
+   "fieldtype": "Data",
+   "label": "Popup Title"
+  },
+  {
+   "default": "Read & Acknowledge Policy",
+   "depends_on": "eval:doc.show_in_popup",
+   "fieldname": "popup_button_label",
+   "fieldtype": "Data",
+   "label": "Popup Button Label"
+  },
+  {
+   "fieldname": "column_break_popup",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "10",
+   "depends_on": "eval:doc.show_in_popup",
+   "description": "Lower number appears first when an employee has multiple pending policies.",
+   "fieldname": "popup_priority",
+   "fieldtype": "Int",
+   "label": "Popup Priority"
+  },
+  {
+   "depends_on": "eval:doc.show_in_popup",
+   "description": "Optional start date. Leave blank to show immediately.",
+   "fieldname": "popup_start_date",
+   "fieldtype": "Date",
+   "label": "Popup Start Date"
+  },
+  {
+   "depends_on": "eval:doc.show_in_popup",
+   "description": "Optional end date. Leave blank to show until acknowledged or deactivated.",
+   "fieldname": "popup_end_date",
+   "fieldtype": "Date",
+   "label": "Popup End Date"
+  },
+  {
+   "depends_on": "eval:doc.show_in_popup",
+   "fieldname": "popup_description_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval:doc.show_in_popup",
+   "description": "Short message / instructions displayed inside the employee popup before the policy link.",
+   "fieldname": "popup_description",
+   "fieldtype": "Text Editor",
+   "label": "Popup Description"
+  },
+  {
+   "fieldname": "target_audience_section",
+   "fieldtype": "Section Break",
+   "label": "Target Audience"
+  },
+  {
+   "default": "Filter by Organization",
+   "description": "Control which employees see this policy & popup: All Active Employees, filtered by Company/Branch/Department/Designation, or Specific Employees Only.",
+   "fieldname": "target_audience",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Target Audience",
+   "options": "All Active Employees\nFilter by Organization\nSpecific Employees Only"
+  },
+  {
+   "depends_on": "eval:doc.target_audience=='Filter by Organization'",
+   "description": "Leave empty to include all companies.",
    "fieldname": "companies",
    "fieldtype": "Table",
    "label": "Companies",
-   "options": "HR Policy Company",
-   "reqd": 1
+   "options": "HR Policy Company"
+  },
+  {
+   "depends_on": "eval:doc.target_audience=='Filter by Organization'",
+   "description": "Leave empty to include all branches.",
+   "fieldname": "branches",
+   "fieldtype": "Table",
+   "label": "Branches",
+   "options": "HR Policy Branch"
+  },
+  {
+   "depends_on": "eval:doc.target_audience=='Filter by Organization'",
+   "description": "Leave empty to include all departments.",
+   "fieldname": "departments",
+   "fieldtype": "Table",
+   "label": "Departments",
+   "options": "HR Policy Department"
+  },
+  {
+   "depends_on": "eval:doc.target_audience=='Filter by Organization'",
+   "description": "Leave empty to include all designations.",
+   "fieldname": "designations",
+   "fieldtype": "Table",
+   "label": "Designations",
+   "options": "HR Policy Designation"
+  },
+  {
+   "depends_on": "eval:doc.target_audience=='Specific Employees Only'",
+   "description": "Select specific employees who should receive this policy and popup.",
+   "fieldname": "employees",
+   "fieldtype": "Table",
+   "label": "Specific Employees",
+   "options": "HR Policy Employee"
+  },
+  {
+   "depends_on": "eval:doc.target_audience!='Specific Employees Only'",
+   "description": "Optional: exclude specific employees from seeing this policy and popup.",
+   "fieldname": "exclude_employees",
+   "fieldtype": "Table",
+   "label": "Exclude Employees",
+   "options": "HR Policy Excluded Employee"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-02 09:38:00.000000",
+ "modified": "2026-12-28 16:15:00.000000",
  "modified_by": "Administrator",
  "module": "HRMS custom",
  "name": "HR Policy",

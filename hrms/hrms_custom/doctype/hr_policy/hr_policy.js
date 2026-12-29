@@ -16,6 +16,40 @@ frappe.ui.form.on("HR Policy", {
 			frm.add_custom_button(__("Preview Policy Page"), () => {
 				window.open(`/policies/${frm.doc.slug}`, "_blank");
 			});
+
+			frm.add_custom_button(__("Preview Target Audience"), () => {
+				frappe.call({
+					method: "hrms.hrms_custom.api.policy.preview_policy_audience",
+					args: { policy_name: frm.doc.name },
+					freeze: true,
+					freeze_message: __("Calculating target audience..."),
+					callback(r) {
+						if (!r.message) return;
+						const d = r.message;
+						const sample = (d.pending_sample || [])
+							.map((e) => `<li>${frappe.utils.escape_html(e.employee_name)} (${frappe.utils.escape_html(e.name)} - ${frappe.utils.escape_html(e.company || "")})</li>`)
+							.join("");
+						frappe.msgprint({
+							title: __("Target Audience Summary: {0}", [frm.doc.policy_name]),
+							indicator: "blue",
+							message: `
+								<div style="line-height: 1.7;">
+									<p><b>Targeted Active Employees:</b> ${d.targeted_count}</p>
+									<p><b>Already Acknowledged:</b> <span style="color:#16a34a;font-weight:600;">${d.acknowledged_count}</span></p>
+									<p><b>Pending (Will See Popup):</b> <span style="color:#d97706;font-weight:600;">${d.pending_count}</span></p>
+									${sample ? `<hr><p><b>Sample Pending Employees (first ${d.pending_sample.length}):</b></p><ul>${sample}</ul>` : ""}
+								</div>
+							`,
+						});
+					},
+				});
+			});
+
+			frm.add_custom_button(__("Acknowledgement Status Report"), () => {
+				frappe.set_route("query-report", "Policy Acknowledgement Status", {
+					policy: frm.doc.name,
+				});
+			});
 		}
 	},
 });

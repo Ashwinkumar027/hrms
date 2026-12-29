@@ -203,6 +203,11 @@
 			<div>
 				{% if selected_policy.acknowledged %}
 					<span class="status-pill signed">&#10004; Acknowledged on {{ frappe.format(selected_policy.ack_date, {"fieldtype": "Date"}) }}</span>
+					{% if from_surface == "pwa" %}
+						<a href="/hrms" style="display:inline-block; margin-left:8px; padding:6px 12px; border-radius:8px; background:#111827; color:#fff; font-size:12.5px; font-weight:600; text-decoration:none;">&larr; Back to HRMS App</a>
+					{% elif from_surface == "desk" %}
+						<a href="/desk" style="display:inline-block; margin-left:8px; padding:6px 12px; border-radius:8px; background:#111827; color:#fff; font-size:12.5px; font-weight:600; text-decoration:none;">&larr; Back to Desk</a>
+					{% endif %}
 				{% else %}
 					<span class="status-pill pending">&#9203; Pending Acknowledgement</span>
 				{% endif %}
