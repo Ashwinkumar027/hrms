@@ -406,3 +406,82 @@ employee_holiday_list = ["hrms.utils.holiday_list.get_holiday_list_for_employee"
 export_python_type_annotations = True
 require_type_annotated_api_methods = True
 repost_allowed_doctypes = ["Expense Claim"]
+
+
+# =============================================================================
+# AIONION CUSTOM HOOKS (Merged from hrms_custom into unified hrms fork)
+# =============================================================================
+
+def _aionion_ensure_list(val):
+    if val is None:
+        return []
+    return list(val) if isinstance(val, (list, tuple)) else [val]
+
+def _aionion_merge_list_var(g, key, items):
+    existing = _aionion_ensure_list(g.get(key))
+    for item in _aionion_ensure_list(items):
+        if item not in existing:
+            existing.append(item)
+    g[key] = existing
+
+def _aionion_merge_dict_of_lists(g, key, mapping):
+    target = dict(g.get(key) or {})
+    for k, v in (mapping or {}).items():
+        if k in target:
+            merged = _aionion_ensure_list(target[k])
+            for item in _aionion_ensure_list(v):
+                if item not in merged:
+                    merged.append(item)
+            target[k] = merged
+        else:
+            target[k] = v
+    g[key] = target
+
+def _aionion_merge_doc_events(g, events):
+    target = dict(g.get('doc_events') or {})
+    for dt, ev_map in (events or {}).items():
+        dt_events = dict(target.get(dt) or {})
+        for ev, handlers in ev_map.items():
+            merged = _aionion_ensure_list(dt_events.get(ev))
+            for h in _aionion_ensure_list(handlers):
+                if h not in merged:
+                    merged.append(h)
+            dt_events[ev] = merged
+        target[dt] = dt_events
+    g['doc_events'] = target
+
+def _aionion_merge_scheduler_events(g, sched):
+    target = dict(g.get('scheduler_events') or {})
+    for freq, val in (sched or {}).items():
+        if freq == 'cron' and isinstance(val, dict):
+            cron_map = dict(target.get('cron') or {})
+            for expr, jobs in val.items():
+                merged = _aionion_ensure_list(cron_map.get(expr))
+                for j in _aionion_ensure_list(jobs):
+                    if j not in merged:
+                        merged.append(j)
+                cron_map[expr] = merged
+            target['cron'] = cron_map
+        else:
+            merged = _aionion_ensure_list(target.get(freq))
+            for j in _aionion_ensure_list(val):
+                if j not in merged:
+                    merged.append(j)
+            target[freq] = merged
+    g['scheduler_events'] = target
+
+_aionion_merge_list_var(globals(), 'app_include_js', ['/assets/hrms/aionion/js/aionion_branding.js'])
+_aionion_merge_list_var(globals(), 'website_route_rules', [{'from_route': '/policies/<slug>', 'to_route': 'policies'}])
+_aionion_merge_list_var(globals(), 'after_migrate', ['hrms.hrms_custom.utils.fix_employee_permission.fix_employee_role_permission', 'hrms.hrms_custom.utils.workspace_sidebar.sync_attendance_dashboard_and_sidebar'])
+_aionion_merge_list_var(globals(), 'before_request', ['hrms.hrms_custom.monkey_patches.apply'])
+_aionion_merge_list_var(globals(), 'before_job', ['hrms.hrms_custom.monkey_patches.apply'])
+_aionion_merge_list_var(globals(), 'extend_bootinfo', 'hrms.hrms_custom.utils.workspace_sidebar.extend_bootinfo')
+_aionion_merge_list_var(globals(), 'fixtures', [{'dt': 'DocType', 'filters': [['name', '=', 'Offer Letter Print Settings']]}, {'dt': 'DocType', 'filters': [['name', '=', 'Onboarding Task Contact']]}, 'Onboarding Task Contact', {'dt': 'Custom Field', 'filters': [['module', '=', 'HRMS custom'], ['dt', '!=', 'HD Ticket']]}, {'dt': 'Property Setter', 'filters': [['module', '=', 'HRMS custom']]}, {'dt': 'Client Script', 'filters': [['module', '=', 'HRMS custom']]}, {'dt': 'Server Script', 'filters': [['module', '=', 'HRMS custom']]}, {'dt': 'Custom DocPerm', 'filters': [['parent', 'in', ['Attendance Request', 'Shift Request', 'Expense Claim', 'Employee Advance', 'Employee', 'TA Reimbursement Claim', 'Client Visit Proposal']]]}, {'dt': 'Workflow', 'filters': [['name', 'in', ['Attendance Request Approval', 'TA Reimbursement Workflow', 'Employee Onboarding Workflow', 'Manpower Requisition Flow', 'Client Visit Proposal Approval']]]}, {'dt': 'Workflow State', 'filters': [['name', 'in', ['Draft', 'Pending Approval', 'Approved', 'Rejected', 'Pending RM Approval', 'RM Rejected', 'Pending Admin Verification', 'Admin Rejected', 'Pending Accounts Processing', 'On Hold', 'Processed', 'Accounts Rejected', 'Pending Manager Input', 'Pending HR Review', 'Onboarding In Progress', 'Pending Hr Approval', 'Pending Final Approval']]]}, {'dt': 'Workflow Action Master', 'filters': [['name', 'in', ['Submit for Approval', 'Approve', 'Reject', 'Verify', 'Process', 'Hold', 'Assign to Manager', 'Submit Activities', 'HR Approve & Start', 'Submit for HR Approval', 'HR Approve', 'HR Reject', 'Final Approve', 'Final Reject']]]}, {'dt': 'Role', 'filters': [['name', 'in', ['TA Reporting Manager', 'TA Admin Verifier', 'TA Accounts Approver', 'PMS Final Approver']]]}, {'dt': 'Attendance Reason Type', 'filters': [['name', 'in', ['Permission', 'On Duty', 'Missed Attendance', 'Work From Home Allowance', 'Week Off Credit']]]}, {'dt': 'Attendance Reason', 'filters': [['is_active', '=', 1]]}, {'dt': 'Attendance Reason Allocation', 'filters': [['applies_to', '=', 'Company'], ['company', '=', 'AIONION CAPITAL (Demo)'], ['docstatus', '=', 1]]}, {'dt': 'Employee Allowed Shift Location', 'filters': [['enabled', '=', 1]]}, {'dt': 'Print Format', 'filters': [['module', '=', 'HRMS custom']]}, {'dt': 'Report', 'filters': [['module', '=', 'HRMS custom']]}, {'dt': 'Notification', 'filters': [['name', 'in', ['Joining Reminder 1 Day', 'Joining Reminder 10 Days', 'Joining Reminder 45 Days', 'Notify Director After BH Approval', 'TA Claim Submitted - Notify RM', 'TA Claim RM Approved - Notify Admin', 'TA Claim RM Rejected - Notify Employee', 'TA Claim Admin Verified - Notify Accounts', 'TA Claim Admin Rejected - Notify Employee', 'TA Claim Processed - Notify Employee', 'TA Claim On Hold - Notify Employee', 'TA Claim Accounts Rejected - Notify Employee']]]}, {'dt': 'Web Form', 'filters': [['name', 'in', ['career-application', 'job-application', 'candidate-pre-offer-form', 'employee-registration-form', 'employee-fraternization-policy', 'employee-agreement-form', 'esi-enrollment', 'employee-esi-pf']]]}])
+_aionion_merge_dict_of_lists(globals(), 'doctype_js', {'Employee': 'public/aionion/js/employee.js', 'Leave Application': 'public/aionion/js/leave_application.js', 'Attendance Request': 'public/aionion/js/attendance_request.js', 'Compensatory Leave Request': 'public/aionion/js/compensatory_leave_request.js', 'Appraisal Cycle': 'public/aionion/js/appraisal_cycle.js', 'Appraisal': 'public/aionion/js/appraisal.js'})
+_aionion_merge_dict_of_lists(globals(), 'doctype_list_js', {'Employee': 'public/aionion/js/employee_list.js'})
+override_doctype_class = {**globals().get('override_doctype_class', {}), **{'Job Applicant': 'hrms.hrms_custom.overrides.job_applicant.CustomJobApplicant', 'Employee Checkin': 'hrms.hrms_custom.overrides.employee_checkin.MultiLocationEmployeeCheckin', 'Attendance Request': 'hrms.hrms_custom.overrides.attendance_request.CustomAttendanceRequest', 'Employee Onboarding': 'hrms.hrms_custom.overrides.employee_onboarding.CustomEmployeeOnboarding', 'Shift Type': 'hrms.hrms_custom.overrides.shift_type.CustomShiftType', 'Leave Application': 'hrms.hrms_custom.overrides.leave_application.CustomLeaveApplication', 'Interview': 'hrms.hrms_custom.overrides.interview.CustomInterview', 'Compensatory Leave Request': 'hrms.hrms_custom.overrides.compensatory_leave_request.CustomCompensatoryLeaveRequest', 'Appraisal Cycle': 'hrms.hrms_custom.overrides.appraisal_cycle.CustomAppraisalCycle', 'Appraisal': 'hrms.hrms_custom.overrides.appraisal.CustomAppraisal'}}
+override_whitelisted_methods = {**globals().get('override_whitelisted_methods', {}), **{'erpnext.setup.doctype.employee.employee.deactivate_sales_person': 'hrms.hrms_custom.overrides.employee.deactivate_sales_person', 'hrms.api.get_doctype_fields': 'hrms.hrms_custom.api.get_doctype_fields', 'frappe.client.get_doc_permissions': 'hrms.hrms_custom.api.get_doc_permissions', 'frappe.model.workflow.get_transitions': 'hrms.hrms_custom.api.get_transitions', 'hrms.api.get_all_employees': 'hrms.hrms_custom.api.employee.get_all_employees'}}
+permission_query_conditions = {**globals().get('permission_query_conditions', {}), **{'Attendance Request': 'hrms.hrms_custom.permissions.attendance_request.get_permission_query_conditions', 'Employee': 'hrms.hrms_custom.permissions.employee.get_permission_query_conditions', 'TA Reimbursement Claim': 'hrms.hrms_custom.permissions.ta_reimbursement_claim.get_permission_query_conditions', 'Attendance': 'hrms.hrms_custom.permissions.attendance.get_permission_query_conditions', 'Employee Agreement': 'hrms.hrms_custom.permissions.employee_agreement.get_permission_query_conditions', 'Compensatory Leave Request': 'hrms.hrms_custom.permissions.compensatory_leave_request.get_permission_query_conditions', 'Appraisal': 'hrms.hrms_custom.permissions.appraisal.get_permission_query_conditions', 'PMS Goal Draft': 'hrms.hrms_custom.permissions.pms_goal_draft.get_permission_query_conditions'}}
+has_permission = {**globals().get('has_permission', {}), **{'TA Reimbursement Claim': 'hrms.hrms_custom.permissions.ta_reimbursement_claim.has_permission', 'Employee Agreement': 'hrms.hrms_custom.permissions.employee_agreement.has_permission', 'Compensatory Leave Request': 'hrms.hrms_custom.permissions.compensatory_leave_request.has_permission', 'Attendance': 'hrms.hrms_custom.permissions.attendance.has_permission', 'Attendance Request': 'hrms.hrms_custom.permissions.attendance_request.has_permission', 'Appraisal': 'hrms.hrms_custom.permissions.appraisal.has_permission', 'PMS Goal Draft': 'hrms.hrms_custom.permissions.pms_goal_draft.has_permission'}}
+_aionion_merge_doc_events(globals(), {'Employee': {'validate': 'hrms.hrms_custom.utils.probation_utils.validate_probation_status', 'after_insert': 'hrms.hrms_custom.utils.user_permissions.create_user_permission_for_employee', 'on_update': ['hrms.hrms_custom.utils.user_permissions.create_user_permission_for_employee', 'hrms.hrms_custom.employee_tree.log_if_tree_broken']}, 'Salary Slip': {'before_save': 'hrms.hrms_custom.utils.salary_slip_tracker.log_salary_component_changes'}, 'Attendance': {'validate': 'hrms.hrms_custom.utils.attendance_lock.check_attendance_lock', 'before_cancel': ['hrms.hrms_custom.utils.attendance_lock.check_attendance_lock', 'hrms.hrms_custom.overrides.compensatory_leave_request.check_approved_comp_off_before_attendance_cancel']}, 'Leave Application': {'validate': 'hrms.hrms_custom.utils.attendance_lock.check_leave_application_lock', 'before_submit': 'hrms.hrms_custom.utils.attendance_lock.check_leave_application_lock', 'before_cancel': 'hrms.hrms_custom.utils.attendance_lock.check_leave_application_cancel_lock'}, 'Attendance Request': {'validate': 'hrms.hrms_custom.utils.attendance_lock.check_attendance_request_lock', 'before_submit': 'hrms.hrms_custom.utils.attendance_lock.check_attendance_request_lock', 'before_cancel': 'hrms.hrms_custom.utils.attendance_lock.check_attendance_request_cancel_lock'}, 'Compensatory Leave Request': {'validate': 'hrms.hrms_custom.utils.attendance_lock.check_compensatory_leave_request_lock', 'before_submit': ['hrms.hrms_custom.overrides.compensatory_leave_request.validate_self_approval', 'hrms.hrms_custom.utils.attendance_lock.check_compensatory_leave_request_lock'], 'before_cancel': 'hrms.hrms_custom.utils.attendance_lock.check_compensatory_leave_request_cancel_lock'}, 'Employee Registration Form': {'on_update': 'hrms.hrms_custom.utils.form_fill_tracking.increment_fill_count'}, 'Employee Fraternization Policy': {'on_update': 'hrms.hrms_custom.utils.form_fill_tracking.increment_fill_count'}, 'Employee Agreement': {'on_update': 'hrms.hrms_custom.utils.form_fill_tracking.increment_fill_count'}, 'ESI Enrollment': {'on_update': 'hrms.hrms_custom.utils.form_fill_tracking.increment_fill_count'}, 'Form 11': {'on_update': 'hrms.hrms_custom.utils.form_fill_tracking.increment_fill_count'}, 'Interview': {'before_insert': 'hrms.hrms_custom.api.interview.generate_token'}})
+_aionion_merge_scheduler_events(globals(), {'cron': {'30 3 * * *': ['hrms.hrms_custom.utils.upcoming_holiday_notification.send_upcoming_holiday_notifications'], '30 2 * * *': ['hrms.hrms_custom.utils.missing_attendance_email.send_missing_attendance_emails_for_yesterday', 'hrms.hrms_custom.employee_tree.repair_if_broken'], '40 2 * * *': ['hrms.hrms_custom.utils.grace_lop_email.send_grace_lop_emails_for_yesterday'], '0 3 * * *': ['hrms.hrms_custom.utils.lop_summary_email.send_lop_summary_emails']}, 'daily': ['hrms.hrms_custom.utils.document_alerts.send_document_alerts', 'hrms.hrms_custom.utils.pms_notifications.send_pms_daily_reminders_and_results'], 'hourly': ['hrms.hrms_custom.tasks.auto_close_stale_checkins.execute', 'hrms.hrms_custom.api.leegality.reconcile_pending_esigns'], 'hourly_long': ['hrms.hrms_custom.utils.force_absent_missing_checkout.execute']})
