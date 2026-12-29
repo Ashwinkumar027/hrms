@@ -51,3 +51,16 @@ hrms.patches.v16_0.update_partially_paid_employee_advance_status
 hrms.patches.v16_0.delete_upload_attendance_doctype #2026-07-16
 hrms.patches.v16_0.set_leave_approver_name_in_leave_application #2026-08-05
 hrms.patches.v16_0.set_job_applicant_kanban_column_indicators #2026-08-12
+
+# Aionion Custom Patches (merged from hrms_custom)
+hrms.hrms_custom.patches.v1_0.ensure_pms_roles
+hrms.hrms_custom.patches.v1_0.backfill_employee_probation_status
+hrms.hrms_custom.patches.rebuild_employee_tree
+hrms.hrms_custom.patches.v1_0.add_shift_assignment_multi_location
+hrms.hrms_custom.patches.v1_0.add_attendance_request_from_to_time
+hrms.hrms_custom.patches.v1_0.add_grace_lop_email_settings
+hrms.hrms_custom.patches.v1_0.add_compensatory_leave_status_fields
+hrms.hrms_custom.patches.v1_0.add_attendance_request_pre_state_field
+hrms.hrms_custom.patches.v1_0.clear_stale_late_lop_on_paid_leave
+hrms.hrms_custom.patches.v1_0.setup_pms_module
+hrms.hrms_custom.patches.v1_0.update_pms_v2

@@ -1,0 +1,277 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:company",
+ "creation": "2026-06-25 14:56:40.292464",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "column_break_bvzg",
+  "check_dztu",
+  "company_logo_section",
+  "company_logo",
+  "column_break_rdfj",
+  "authorized_signatory_section",
+  "signatory_name",
+  "signatory_designation",
+  "signatory_signature",
+  "letterhead_section",
+  "registered_address",
+  "column_break_letterhead_1",
+  "compliance_email",
+  "company_pan",
+  "column_break_letterhead_2",
+  "cin_number",
+  "sebi_registration_no",
+  "amfi_registration_no",
+  "business_description",
+  "leegality_esign_section",
+  "enable_leegality_esign",
+  "leegality_base_url",
+  "leegality_auth_token",
+  "column_break_leegality",
+  "leegality_private_salt",
+  "leegality_profile_id",
+  "signatory_email",
+  "signatory_phone",
+  "po_pdf_top_margin_mm",
+  "po_pdf_bottom_margin_mm"
+ ],
+ "fields": [
+  {
+   "bold": 1,
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "column_break_bvzg",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "check_dztu",
+   "fieldtype": "Check"
+  },
+  {
+   "fieldname": "company_logo_section",
+   "fieldtype": "Section Break",
+   "label": "Company Logo"
+  },
+  {
+   "fieldname": "company_logo",
+   "fieldtype": "Attach Image",
+   "label": "Company Logo"
+  },
+  {
+   "fieldname": "column_break_rdfj",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "authorized_signatory_section",
+   "fieldtype": "Section Break",
+   "label": "Authorized Signatory"
+  },
+  {
+   "fieldname": "signatory_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Signatory Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "signatory_designation",
+   "fieldtype": "Data",
+   "label": "Signatory Designation",
+   "reqd": 1
+  },
+  {
+   "fieldname": "signatory_signature",
+   "fieldtype": "Attach Image",
+   "label": "Signatory Signature Image"
+  },
+  {
+   "fieldname": "letterhead_section",
+   "fieldtype": "Section Break",
+   "label": "Letterhead / Regulatory Details"
+  },
+  {
+   "fieldname": "registered_address",
+   "fieldtype": "Small Text",
+   "label": "Registered Office Address"
+  },
+  {
+   "fieldname": "column_break_letterhead_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "compliance_email",
+   "fieldtype": "Data",
+   "label": "Compliance Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "company_pan",
+   "fieldtype": "Data",
+   "label": "Company PAN"
+  },
+  {
+   "fieldname": "column_break_letterhead_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cin_number",
+   "fieldtype": "Data",
+   "label": "CIN Number"
+  },
+  {
+   "fieldname": "sebi_registration_no",
+   "fieldtype": "Data",
+   "label": "SEBI Registration No"
+  },
+  {
+   "fieldname": "amfi_registration_no",
+   "fieldtype": "Data",
+   "label": "AMFI Registration No"
+  },
+  {
+   "fieldname": "business_description",
+   "fieldtype": "Small Text",
+   "label": "Business Description"
+  },
+  {
+   "fieldname": "agreement_settings_section",
+   "fieldtype": "Section Break",
+   "label": "Employee Agreement Settings"
+  },
+  {
+   "default": "0",
+   "description": "Maximum agreements an employee can submit. Set to 0 or leave empty for Unlimited.",
+   "fieldname": "max_agreement_submissions",
+   "fieldtype": "Int",
+   "label": "Max Agreement Submissions Per Employee"
+  },
+  {
+   "default": "v2 - 2026 Standard (9-Page)",
+   "description": "Active agreement version tag applied to new submissions.",
+   "fieldname": "active_agreement_version",
+   "fieldtype": "Data",
+   "label": "Active Agreement Version"
+  },
+  {
+   "fieldname": "leegality_esign_section",
+   "fieldtype": "Section Break",
+   "label": "Leegality eSign Settings"
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_leegality_esign",
+   "fieldtype": "Check",
+   "label": "Enable Leegality eSign"
+  },
+  {
+   "default": "https://app1.leegality.com/api/v3.0",
+   "fieldname": "leegality_base_url",
+   "fieldtype": "Data",
+   "label": "Leegality Base URL"
+  },
+  {
+   "fieldname": "leegality_auth_token",
+   "fieldtype": "Password",
+   "label": "Leegality Auth Token"
+  },
+  {
+   "fieldname": "column_break_leegality",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "leegality_private_salt",
+   "fieldtype": "Password",
+   "label": "Leegality Private Salt"
+  },
+  {
+   "fieldname": "leegality_profile_id",
+   "fieldtype": "Data",
+   "label": "Leegality Profile / Workflow ID"
+  },
+  {
+   "fieldname": "signatory_email",
+   "fieldtype": "Data",
+   "label": "Signatory Email (for Dual eSign)"
+  },
+  {
+   "fieldname": "signatory_phone",
+   "fieldtype": "Data",
+   "label": "Signatory Phone (for Dual eSign)"
+  },
+  {
+   "fieldname": "po_pdf_top_margin_mm",
+   "fieldtype": "Int",
+   "label": "PO PDF Top Margin (mm)",
+   "description": "Optional override for PO PDF letterhead top margin in mm (e.g., 56)"
+  },
+  {
+   "fieldname": "po_pdf_bottom_margin_mm",
+   "fieldtype": "Int",
+   "label": "PO PDF Bottom Margin (mm)",
+   "description": "Optional override for PO PDF letterhead bottom margin in mm (e.g., 30)"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-02 15:38:00.000000",
+ "modified_by": "Administrator",
+ "module": "HRMS custom",
+ "name": "Offer Letter Print Settings",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR User",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
