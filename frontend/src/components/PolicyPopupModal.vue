@@ -83,7 +83,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, inject } from "vue"
+import { ref, computed, onMounted, onUnmounted, inject } from "vue"
 import { call, FeatherIcon } from "frappe-ui"
 
 const __ = inject("$translate")
@@ -117,8 +117,27 @@ const fetchPendingPolicies = async () => {
 	}
 }
 
+const handlePageShow = (event) => {
+	if (event && event.persisted) {
+		fetchPendingPolicies()
+	}
+}
+
+const handleVisibilityChange = () => {
+	if (document.visibilityState === "visible" && visible.value) {
+		fetchPendingPolicies()
+	}
+}
+
 onMounted(() => {
 	fetchPendingPolicies()
+	window.addEventListener("pageshow", handlePageShow)
+	document.addEventListener("visibilitychange", handleVisibilityChange)
+})
+
+onUnmounted(() => {
+	window.removeEventListener("pageshow", handlePageShow)
+	document.removeEventListener("visibilitychange", handleVisibilityChange)
 })
 
 defineExpose({ fetchPendingPolicies })
