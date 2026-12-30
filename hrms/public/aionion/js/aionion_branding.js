@@ -15,6 +15,7 @@
 			".folder-title",
 			".app-title",
 			".case-label",
+			".header-subtitle",
 		];
 		document.querySelectorAll(selectors.join(",")).forEach((el) => {
 			if (el.textContent && el.textContent.trim() === "Frappe HR") {
