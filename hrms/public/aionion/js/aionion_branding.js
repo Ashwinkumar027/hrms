@@ -162,20 +162,57 @@
 						})
 						.join("");
 
+					const isMandatory = policies.some((p) => !!p.require_acknowledgement_to_close);
+					let allowClose = !isMandatory;
+					const noticeHtml = isMandatory
+						? `<div id="ea-policy-mandatory-msg" style="font-size:12.5px; color:#b91c1c; background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:8px 12px; margin-bottom:10px; font-weight:500;">Mandatory: Please read and acknowledge the policy below to continue.</div>`
+						: "";
+
 					const d = new frappe.ui.Dialog({
 						title: __("HR Policy Acknowledgement Pending ({0})", [policies.length]),
+						static: isMandatory,
 						fields: [
 							{
 								fieldtype: "HTML",
 								fieldname: "policy_popup_html",
-								options: `<div style="max-height:60vh; overflow-y:auto; padding-top:4px;">${cards}</div>`,
+								options: `${noticeHtml}<div style="max-height:60vh; overflow-y:auto; padding-top:4px;">${cards}</div>`,
 							},
 						],
-						primary_action_label: __("Close"),
+						primary_action_label: isMandatory ? __("I've Acknowledged — Continue") : __("Close"),
 						primary_action() {
-							d.hide();
+							if (!isMandatory) {
+								d.hide();
+								return;
+							}
+							frappe.call({
+								method: "hrms.hrms_custom.api.policy.get_pending_popup_policies",
+								args: { surface: "desk" },
+								callback(res) {
+									const remaining = (res && res.message) || [];
+									const stillMandatory = remaining.some((p) => !!p.require_acknowledgement_to_close);
+									if (!stillMandatory) {
+										allowClose = true;
+										d.hide();
+										frappe.show_alert({ message: __("Thank you! Policy acknowledged."), indicator: "green" });
+									} else {
+										d.$wrapper.find("#ea-policy-mandatory-msg").text(
+											__("Acknowledgement not recorded yet. Please open the policy link and submit your acknowledgement first.")
+										);
+									}
+								},
+							});
 						},
 					});
+
+					if (isMandatory) {
+						d.$wrapper.find(".modal-header .btn-modal-close").hide();
+						d.$wrapper.on("hide.bs.modal", (e) => {
+							if (!allowClose) {
+								e.preventDefault();
+								e.stopImmediatePropagation();
+							}
+						});
+					}
 					d.show();
 				},
 			});

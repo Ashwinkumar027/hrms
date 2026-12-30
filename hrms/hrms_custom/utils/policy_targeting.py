@@ -110,6 +110,7 @@ def get_applicable_policies_for_employee(emp, popup_only=False, surface=None, re
 		"deep_link",
 		"policy_pdf",
 		"show_in_popup",
+		"require_acknowledgement_to_close",
 		"popup_surfaces",
 		"popup_title",
 		"popup_description",

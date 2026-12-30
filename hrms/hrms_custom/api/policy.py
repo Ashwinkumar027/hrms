@@ -65,6 +65,7 @@ def get_pending_popup_policies(surface="pwa"):
 					"button_label": (p.popup_button_label or "Read & Acknowledge Policy").strip(),
 					"deep_link": deep_link,
 					"priority": cint(p.popup_priority or 10),
+					"require_acknowledgement_to_close": bool(cint(p.get("require_acknowledgement_to_close"))),
 				}
 			)
 		return pending

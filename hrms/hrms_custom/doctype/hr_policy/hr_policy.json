@@ -14,6 +14,7 @@
   "is_active",
   "popup_section",
   "show_in_popup",
+  "require_acknowledgement_to_close",
   "popup_surfaces",
   "popup_title",
   "popup_button_label",
@@ -83,6 +84,15 @@
    "fieldtype": "Check",
    "in_list_view": 1,
    "label": "Show Popup to Employees"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:doc.show_in_popup",
+   "description": "When checked, employees cannot close or dismiss the popup until they open and acknowledge this policy.",
+   "fieldname": "require_acknowledgement_to_close",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Mandatory Popup (Hide Close Button)"
   },
   {
    "default": "Both Mobile PWA & Desk",

@@ -1,8 +1,8 @@
 <template>
 	<div
 		v-if="visible && policies.length"
-		class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/45 backdrop-blur-[2px] p-4"
-		@click.self="closeModal"
+		class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4"
+		@click.self="!isMandatory && closeModal()"
 	>
 		<div class="w-[90%] max-w-[330px] rounded-2xl bg-white shadow-2xl border border-gray-100 overflow-hidden flex flex-col max-h-[75vh]">
 			<!-- Compact Header -->
@@ -18,7 +18,14 @@
 						</span>
 					</h3>
 				</div>
+				<span
+					v-if="isMandatory"
+					class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-50 text-red-600 border border-red-200"
+				>
+					{{ __("Required") }}
+				</span>
 				<button
+					v-else
 					type="button"
 					class="p-1 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition"
 					:aria-label="__('Close')"
@@ -56,8 +63,8 @@
 				</div>
 			</div>
 
-			<!-- Slim Footer (Always Closeable - Never Blocks Check-In / Check-Out) -->
-			<div class="px-3 pb-2.5 pt-1 bg-white">
+			<!-- Slim Footer -->
+			<div v-if="!isMandatory" class="px-3 pb-2.5 pt-1 bg-white">
 				<button
 					type="button"
 					class="w-full rounded-lg py-1.5 text-[11.5px] font-medium text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition"
@@ -66,19 +73,29 @@
 					{{ __("Close") }}
 				</button>
 			</div>
+			<div v-else class="px-3 pb-2.5 pt-1 bg-white text-center">
+				<span class="text-[11px] font-medium text-gray-500">
+					{{ __("Please read & acknowledge to continue") }}
+				</span>
+			</div>
 		</div>
 	</div>
 </template>
 
 <script setup>
-import { ref, onMounted, inject } from "vue"
+import { ref, computed, onMounted, inject } from "vue"
 import { call, FeatherIcon } from "frappe-ui"
 
 const __ = inject("$translate")
 const visible = ref(false)
 const policies = ref([])
 
+const isMandatory = computed(() =>
+	policies.value.some((p) => Boolean(p.require_acknowledgement_to_close))
+)
+
 const closeModal = () => {
+	if (isMandatory.value) return
 	visible.value = false
 }
 
